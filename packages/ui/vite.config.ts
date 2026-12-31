@@ -29,13 +29,15 @@ export default defineConfig({
     outDir: 'dist/lit',
     emptyOutDir: true,
     target: 'es2022',
+    minify: true,
     lib: {
       entry: fileURLToPath(new URL('./generated/lit/src/index.ts', import.meta.url)),
       formats: ['es'],
       fileName: () => 'index.js',
     },
+    // Bundle Lit inside so Angular host apps need zero Lit dependencies or config.
     rollupOptions: {
-      external: [/^lit(\/.*)?$/],
+      external: [],
     },
   },
 });

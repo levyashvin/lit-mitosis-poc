@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@lit-mitosis-poc/ui": "*",
-    "lit": "^3.3.3"
+    "@lit-mitosis-poc/react-lit": "*",
+    "@lit-mitosis-poc/ui": "*"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

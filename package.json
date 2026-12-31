@@ -9,10 +9,12 @@
   ],
   "scripts": {
     "build:ui": "npm run build -w @lit-mitosis-poc/ui",
+    "build:react-lit": "npm run build -w @lit-mitosis-poc/react-lit",
+    "build:packages": "npm run build:ui && npm run build:react-lit",
     "dev": "npm run dev -w lit-demo",
     "dev:lit": "npm run dev -w lit-demo",
     "dev:angular": "npm run start -w angular-demo",
-    "build": "npm run build:ui && npm run build -w lit-demo && npm run build -w angular-demo",
+    "build": "npm run build:packages && npm run build -w lit-demo && npm run build -w angular-demo",
     "test:angular": "npm test -w angular-demo"
   },
   "devDependencies": {

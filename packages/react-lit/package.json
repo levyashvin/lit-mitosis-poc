@@ -1,0 +1,28 @@
+{
+  "name": "@lit-mitosis-poc/react-lit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Complex React component wrapped in a self-contained Lit Web Component for zero-config Angular consumption.",
+  "exports": {
+    ".": {
+      "types": "./src/loan-types.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lit": "^3.3.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  }
+}

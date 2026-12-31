@@ -1,34 +1,47 @@
-# Lit + Mitosis POC
+# Lit + Mitosis POC: Using React Components in Angular & Solid
 
-Proof of concept for authoring components once in Mitosis (React-style JSX) and
-consuming them inside Angular repositories as **Lit web components**.
+Proof-of-concept harness comparing two **zero-host-config** ways to consume complex React components inside **Angular** (or **SolidJS**) apps:
 
-## Why
+1. **Approach A — Real React 19 wrapped in a Lit Web Component** (`packages/react-lit` → `<react-loan-calculator>`)
+2. **Approach B — Mitosis JSX compiled to a native Lit Web Component** (`packages/ui` → `<mitosis-loan-calculator>`)
 
-- Write components in a React-like syntax (familiar to React devs).
-- Compile the same source to:
-  - **Lit** custom elements (`<my-greeting>`) that drop into any Angular template.
-  - **Angular** standalone components, for comparison or direct use.
-- Angular hosts the compiled Lit bundle, so no React runtime ships to the app.
+The reference component recreates the composite **Personal Loan Planner & EMI Calculator** from `https://www.bajajfinserv.in/personal-loan` (3 loan variants, synchronized sliders & INR inputs, live SVG donut chart, FOIR/CIBIL eligibility checker, and year-by-year amortization schedule).
 
-## Repo layout
+See [`COMPARISON.md`](./COMPARISON.md) for measured bundle sizes, DX/maintainability trade-offs, and Angular/Solid usage snippets.
+
+---
+
+## Using This Repo on Your Work Laptop With Your Own React Component
+
+This repo includes [`AGENTS.md`](./AGENTS.md) with step-by-step instructions for coding agents (OpenCode, Claude Code, Copilot, Cursor, etc.).
+
+1. Clone this repo onto your work machine and run `npm install`.
+2. Point your coding agent at your local/private React component with a prompt like:
+
+   > Read `AGENTS.md` and follow it to replace the reference Bajaj loan calculator with my React component at `<path-or-private-package-name>`. Build both the Lit Web Component wrapper (`packages/react-lit`) and the Mitosis → Lit equivalent (`packages/ui`), wire them side-by-side into `apps/angular-demo` with zero Angular config changes, run `npm run build && npm run test:angular`, and compare bundle size, DX, maintainability, and performance.
+
+---
+
+## Repo Layout
 
 ```
 lit-mitosis-poc/
+├── AGENTS.md                       Step-by-step instructions for AI agents on your work laptop
+├── COMPARISON.md                   Measured bundle sizes, DX/maintainability pros & cons, Solid/Angular snippets
 ├── packages/
-│   └── ui/                        @lit-mitosis-poc/ui
-│       ├── src/                   Mitosis source (edit here)
-│       │   ├── components/greeting.lite.tsx
-│       │   └── index.ts           barrel copied to each target
-│       ├── generated/             raw Mitosis output (gitignored)
-│       │   ├── lit/src/...        Lit source
-│       │   └── angular/src/...    Angular source
-│       ├── dist/lit/index.js      bundled JS consumed by host apps
-│       ├── mitosis.config.cjs     targets: lit, angular
-│       └── vite.config.ts         bundles generated Lit -> dist/lit
+│   ├── react-lit/                  @lit-mitosis-poc/react-lit
+│   │   ├── src/react/              Real React 19 composite component
+│   │   ├── src/loan-wc.ts          Explicit LitElement Shadow DOM wrapper (<react-loan-calculator>)
+│   │   ├── src/loan-types.ts       Framework-agnostic public types (no React types leak to hosts)
+│   │   └── dist/index.js           Self-contained ES bundle (354.29 kB / 91.41 kB gzip)
+│   └── ui/                         @lit-mitosis-poc/ui
+│       ├── src/components/         Mitosis (*.lite.tsx) source (<mitosis-loan-calculator>)
+│       ├── generated/              Raw Mitosis Lit + Angular outputs (gitignored)
+│       ├── dist/lit/index.js       Self-contained ES bundle (52.23 kB / 14.34 kB gzip)
+│       └── mitosis.config.cjs      Mitosis config + Lit generator workaround plugin
 └── apps/
-    ├── lit-demo/                  Vite playground for the Lit output
-    └── angular-demo/              Angular app consuming the Lit output
+    ├── angular-demo/               Angular 22 host (zero React/Lit/Mitosis deps) + live benchmark
+    └── lit-demo/                   Framework-free Vite HTML playground
 ```
 
 ## Commands
@@ -36,44 +49,15 @@ lit-mitosis-poc/
 ```bash
 npm install
 
-# Rebuild Mitosis output + Lit bundle
-npm run build:ui
+# Build both web component packages + both demo apps
+npm run build
 
-# Lit playground (Vite)
-npm run dev:lit
-
-# Angular app (ng serve)
+# Run Angular app (side-by-side comparison + live browser benchmark)
 npm run dev:angular
 
-# Everything
-npm run build
+# Run standalone Vite playground
+npm run dev:lit
+
+# Run Angular Vitest suite (verifies Shadow DOM rendering & CustomEvent interop)
+npm run test:angular
 ```
-
-## How the Angular app consumes Lit
-
-1. `packages/ui` compiles `*.lite.tsx` to Lit (`generated/lit`), then bundles the
-   Lit entry to `dist/lit/index.js` (Lit stays external).
-2. `apps/angular-demo` imports `@lit-mitosis-poc/ui/lit` once (registering the
-   custom elements) and adds `CUSTOM_ELEMENTS_SCHEMA` to its component so
-   templates can use `<my-greeting name="...">`.
-3. Angular passes data via attributes/properties and listens to CustomEvents
-   where needed.
-
-## Build notes / gotchas handled in `packages/ui/vite.config.ts`
-
-- Mitosis' Lit generator imports `lit/decorators`; Lit's exports map requires
-  `lit/decorators.js`, so the specifier is rewritten during bundling.
-- Generated Lit uses legacy field decorators (`@property`, `@state`). Vite 8's
-  Oxc transform is configured with `decorator.legacy` and
-  `useDefineForClassFields: false` semantics so Lit's accessors are not shadowed
-  by class fields.
-
-## Status
-
-Scaffold only. One tiny `Greeting` component proves the full pipeline:
-Mitosis source -> generated Lit + Angular -> bundled Lit -> rendered in both a
-Vite playground and an Angular app.
-
-Next steps: build out "decently complex" components (nested components, state,
-effects, context/DI, forms, events, slots, styling) and cover Angular
-interop patterns (property binding, event binding, change detection, SSR).

@@ -11,8 +11,8 @@
   "private": true,
   "packageManager": "npm@11.21.3",
   "dependencies": {
+    "@lit-mitosis-poc/react-lit": "*",
     "@lit-mitosis-poc/ui": "*",
-    "lit": "^3.3.3",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
