@@ -1,0 +1,24 @@
+{
+  "name": "lit-mitosis-poc",
+  "version": "0.0.0",
+  "private": true,
+  "description": "POC: author React-style components with Mitosis, compile to Lit web components and Angular, consume in Angular apps.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:ui": "npm run build -w @lit-mitosis-poc/ui",
+    "dev": "npm run dev -w lit-demo",
+    "dev:lit": "npm run dev -w lit-demo",
+    "dev:angular": "npm run start -w angular-demo",
+    "build": "npm run build:ui && npm run build -w lit-demo && npm run build -w angular-demo",
+    "test:angular": "npm test -w angular-demo"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

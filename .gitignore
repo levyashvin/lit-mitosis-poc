@@ -1,0 +1,15 @@
+# dependencies
+node_modules/
+
+# builds / generated code
+dist/
+output/
+generated/
+.angular/
+*.tsbuildinfo
+
+# tooling
+.vscode/
+.idea/
+.DS_Store
+npm-debug.log*

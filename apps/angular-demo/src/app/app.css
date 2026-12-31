@@ -1,0 +1,10 @@
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: system-ui, sans-serif;
+}
+
+code {
+  font-family: ui-monospace, monospace;
+}
